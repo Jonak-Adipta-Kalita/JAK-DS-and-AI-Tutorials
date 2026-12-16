@@ -1,11 +1,15 @@
 # Clustering Models
-- [[Supervised & Unsupervised Learning|Unsupervised]] problem: group data points so that points in the same `cluster` are similar, and points in different clusters are different
+- [[Supervised & Unsupervised Learning|Unsupervised]] problem, group data points into `clusters`
+- Same cluster = similar, different clusters = different
+- Training set has only $x^{(i)}$, no labels
+- Example: given purchase history of customers → find groups of similar customers
 
-- No labels, the model finds the groups itself
-- "Similar" = small **distance**, usually Euclidean: $d(a, b) = \sqrt{\sum_{i}(a_i - b_i)^2}$
-- Example: given purchase history of customers, find groups of similar customers
+## Similarity
+- "Similar" = small distance. Euclidean: $d(a, b) = \sqrt{\sum_{j}(a_j - b_j)^2}$
+- A feature with a large range dominates the distance, so always scale first, see [[Linear Regression#Feature Scaling]]
 
 ## Types
+
 | Type | Idea | Needs `k`? | Cluster shape |
 |---|---|---|---|
 | Centroid-based | Each point joins the nearest center | Yes | Round, similar size |
@@ -13,29 +17,34 @@
 | Density-based | Crowded regions separated by empty regions | No | Any shape, marks `noise` |
 
 ## Choosing `k`
-- `k` is a **hyper-parameter**
-- *Elbow Method*: plot `inertia` vs `k`, pick the bend
-    - `inertia`: sum of squared distances from each point to its cluster center
-    - Always drops as `k` grows (`0` at `k = n`), so look for the bend, not the minimum
+- `k` = number of clusters, a **hyperparameter** set before training. Often ambiguous, depends on the data and the goal
+- *Elbow Method*: plot cost (`inertia`) vs `k`, pick the bend
+    - `inertia`: sum of squared distances from each point to its assigned center
+    - Always drops as `k` grows (`0` at `k = m`), so look for the bend, not the minimum
+    - The elbow is not always clear
+- *Downstream purpose*: often the best way to pick `k`, e.g. T-shirt sizes `S / M / L` vs `XS / S / M / L / XL` depends on cost vs fit
 
 ## Evaluation
-- No ground truth, so harder than Supervised
-- *Silhouette Score*: $s = \frac{b - a}{\max(a, b)}$
+- No ground truth, harder than Supervised
+- *Silhouette Score*: $s = \frac{b - a}{\max(a, b)}$, range `-1` to `1`
     - `a` = avg distance to own cluster, `b` = avg distance to nearest other cluster
-    - Range `-1` to `1`: near `1` well clustered, near `0` on the border, negative probably wrong cluster
-- If true labels exist: Adjusted Rand Index
+    - near `1` well clustered, near `0` on the border, negative probably wrong cluster
+- If true labels exist, use external metrics like Adjusted Rand Index
+
+## Common Issues
+- *Outliers*: pull centers, or form tiny clusters
+- *Initialization*: some methods depend on the starting point, runs can differ
+- *High dimensions*: distances lose meaning, consider [[Dimensionality Reduction]] first
 
 ## Models
-- [[K-Means]]: Centroid-based
-- [[Hierarchical Clustering]]: Hierarchical
-- [[DBSCAN]]: Density-based
+- [[K-Means]] (Centroid-based)
+- [[Hierarchical Clustering]] (Hierarchical)
+- [[DBSCAN]] (Density-based)
 - [[Gaussian Mixture Models]]
 
-## How to Decide
-- Do I know the number of clusters?
+### How to Decide
+- Know the number of clusters?
     - Yes → [[K-Means]]
     - No → [[Hierarchical Clustering]] / [[DBSCAN]]
-- Are the clusters non-round or is there noise?
-    - Yes → [[DBSCAN]]
-
-- Always **scale** features first, distance-based methods get dominated by large-range features
+- Non-round clusters or noise? → [[DBSCAN]]
+- Want rare unusual points instead of groups? → Anomaly Detection, see [[Supervised & Unsupervised Learning#Unsupervised Learning]]

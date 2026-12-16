@@ -1,39 +1,52 @@
 # Regression Models
-- [[Supervised & Unsupervised Learning|Supervised]] problem: predict a **continuous** number
+- [[Supervised & Unsupervised Learning|Supervised]] problem, predict a **continuous** number
+- Learn $f(x) = \hat{y}$ so that $\hat{y}$ is close to `y`
+- Example: given `(area, location)` → predict the price of a house
 
-- Model learns $\hat{y} = f(x)$
-- Error: $y - \hat{y}$ (also called `residual`), training tries to minimize it over all data points
+## Setup
 
-- Example: given `(area, location)`, predict the price of a house
+| Symbol | Meaning |
+|---|---|
+| `m` | number of training examples |
+| $x^{(i)}$, $y^{(i)}$ | `i`-th training example (feature, target) |
+| $\hat{y}^{(i)}$ | model's prediction for $x^{(i)}$ |
+| $e^{(i)} = y^{(i)} - \hat{y}^{(i)}$ | error / `residual` |
 
-## Metrics
+- Goal: choose `parameters` that minimize the **cost function** `J` over the training set, see [[Linear Regression#Cost Function]]
+- No "right / wrong", only "how far off"
+
+## Evaluation Metrics
+
 | Metric | Formula | Note |
 |---|---|---|
-| MAE | $\frac{1}{n} \sum \|y_i - \hat{y}_i\|$ | Same units as `y`, all errors weighted equally |
-| MSE | $\frac{1}{n} \sum (y_i - \hat{y}_i)^2$ | Punishes big errors more, units are squared |
-| RMSE | $\sqrt{MSE}$ | Same units as `y`, still punishes big errors |
-| R² | $1 - \frac{\sum (y_i - \hat{y}_i)^2}{\sum (y_i - \bar{y})^2}$ | `1` is perfect, `0` is same as predicting $\bar{y}$, can be negative |
+| MAE | $\frac{1}{m} \sum \lvert y^{(i)} - \hat{y}^{(i)} \rvert$ | Same units as `y`, robust to outliers |
+| MSE | $\frac{1}{m} \sum (y^{(i)} - \hat{y}^{(i)})^2$ | Punishes large errors, units squared |
+| RMSE | $\sqrt{MSE}$ | Same units as `y`, still punishes large errors |
+| R² | $1 - \frac{\sum (y^{(i)} - \hat{y}^{(i)})^2}{\sum (y^{(i)} - \bar{y})^2}$ | Fraction of variance in `y` explained |
 
-- Example: `y = 10, 20, 30`, `ŷ = 12, 18, 33`
-    - Errors: `-2, 2, -3`
+- R²: `1` = perfect, `0` = as good as predicting the mean $\bar{y}$, negative = worse than the mean
+- Example: `y = 10, 20, 30`, `ŷ = 12, 18, 33`, errors `-2, 2, -3`
     - MAE = $\frac{2 + 2 + 3}{3} = 2.33$
     - MSE = $\frac{4 + 4 + 9}{3} = 5.67$
     - RMSE = $\sqrt{5.67} = 2.38$
 
+## Common Issues
+- *Outliers*: pull the fit, worse with squared-error metrics
+- *Underfitting* (high bias) / *Overfitting* (high variance), see [[Machine Learning#Overfitting & Underfitting]]
+- *Extrapolation*: predictions far outside the training range are unreliable
+- *Feature scaling*: gradient-based and distance-based models need similar ranges, see [[Linear Regression#Feature Scaling]]
+
 ## Models
 - [[Linear Regression]]
 - [[Polynomial Regression]]
-- [[Ridge & Lasso Regression]]: Linear Regression + penalty to reduce `Overfitting`
+- [[Ridge & Lasso Regression]]: Linear Regression + `regularization` penalty on the weights
 - [[Decision Tree]] / [[Random Forest]] Regressor
 - [[K-Nearest Neighbors]] Regressor
 
-## How to Decide
-- Is the relation between `x` and `y` a straight line?
+### How to Decide
+- Relation between `x` and `y` is a straight line?
     - Yes → [[Linear Regression]]
     - No, a curve → [[Polynomial Regression]]
-- Is the model overfitting (many features, small data)?
-    - Yes → [[Ridge & Lasso Regression]]
-- Is the relation complex and non-linear?
-    - Yes → [[Decision Tree]] / [[Random Forest]]
-
-- Outliers affect MSE / RMSE a lot, MAE is more robust
+- Overfitting (many features, small data)? → [[Ridge & Lasso Regression]]
+- Complex non-linear relation? → [[Decision Tree]] / [[Random Forest]]
+- `y` is a category instead of a number? → [[Classification Models]]
