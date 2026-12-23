@@ -1,41 +1,38 @@
 # Machine Learning
-- Teaching a computer to find patterns from **data**, instead of writing the rules by hand
-- Traditional Programming: `Data + Rules → Answers`
-- Machine Learning: `Data + Answers → Rules` (the Rules are called the `model`)
+- "*It is about making a Computer find Patterns from **Data**, instead of us writing the Rules by hand*"
 
-## Key Terms
-- **Feature**: an input variable, e.g. area of a house (also written as `x`)
-- **Label** / **Target**: the output we want to predict, e.g. price of the house (also written as `y`)
-- **Model**: the function that maps features to a prediction, $\hat{y} = f(x)$
-- **Training**: adjusting the model's `parameters` so predictions get closer to the labels
-- **Parameters**: values the model learns by itself (e.g. weights)
-- **Hyperparameters**: values we set before training (e.g. number of clusters)
-- **Loss**: a number telling how wrong the model is, training tries to make it small
+- **Traditional Programming**: *Data + Rules* -> *Answers*
+- **Machine Learning**: *Data + Answers* -> *Rules* (these Rules are called the **Model**)
+
+- **Terms Related**:
+    - **Feature**: An *Input Variable* $x$ (like, Area of a House)
+    - **Label / Target**: The *Output* we want to predict $y$ (like, Price of that House)
+    - **Model**: A Function that maps Features to a Prediction -> $\boxed{\hat{y} = f(x)}$
+    - **Training**: Adjusting the Model's Parameters, so Predictions get *closer to the Labels*
+    - **Parameters**: Values the Model *learns by itself* (like, Weights)
+    - **Hyperparameters**: Values *we set* before Training (like, Number of Clusters)
+    - **Loss**: A Number telling *how wrong* the Model is -> Training tries to make it small
 
 ## Workflow
-- Collect data
-- Clean it (missing values, duplicates, scaling)
-- Split into Train / Validation / Test
-- Pick a model and train it on the Train set
-- Tune hyperparameters using the Validation set
-- Evaluate once on the Test set (it must stay unseen until the end)
-- Deploy
+- *Collect Data* -> *Clean it* (Missing Values, Duplicates, Scaling) -> *Split it* -> *Train* -> *Tune* -> *Test* -> *Deploy*
 
 ## Train / Validation / Test
-- *Train* (~`70%`): the model learns from this
-- *Validation* (~`15%`): used to tune and compare models
-- *Test* (~`15%`): final, honest score
-- If we test on the same data we trained on, the score is meaningless (the model could just memorize)
+- **Train** (~70%): The Model *learns* from this
+- **Validation** (~15%): To *tune* Hyperparameters and compare Models
+- **Test** (~15%): The *final, honest Score*
+
+- **\*** Test Set must stay *unseen* till the end
+- **\*** Testing on the Training Data is meaningless, coz the Model could just *memorize* it
 
 ## Overfitting & Underfitting
-- *Underfitting*: model is too simple, bad on Train and bad on Test
-- *Overfitting*: model is too complex, great on Train but bad on Test (memorized the noise)
-- *Goal*: a model that **generalizes**, i.e. does well on data it hasn't seen
+- **Underfitting**: Model is *too simple* -> Bad on Train, bad on Test
+- **Overfitting**: Model is *too complex* -> Great on Train, bad on Test (it memorized the Noise)
+- **Goal**: A Model that **Generalizes**, i.e. does well on Data it *hasn't seen*
 
-- *Bias*: error from a model that is too simple (underfitting)
-- *Variance*: error from a model that is too sensitive to the Train data (overfitting)
-- *Bias-Variance Tradeoff*: lowering one usually raises the other
+- **Bias**: Error from a Model being *too simple* (Underfitting)
+- **Variance**: Error from a Model being *too sensitive* to the Training Data (Overfitting)
+- **Bias-Variance Tradeoff**: Lowering one, usually raises the other
 
-## Types of Machine Learning
-- [[Supervised & Unsupervised Learning]]
-- (Semi-supervised and [[Reinforcement Learning]] also exist)
+## Map of Contents
+- -> [[Supervised & Unsupervised Learning]]
+- -> [[Reinforcement Learning]] (Semi-Supervised also exists)

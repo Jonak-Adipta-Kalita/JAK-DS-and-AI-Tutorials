@@ -1,50 +1,55 @@
 # Clustering Models
-- [[Supervised & Unsupervised Learning|Unsupervised]] problem, group data points into `clusters`
-- Same cluster = similar, different clusters = different
-- Training set has only $x^{(i)}$, no labels
-- Example: given purchase history of customers → find groups of similar customers
+- "*An [[Supervised & Unsupervised Learning|Unsupervised]] Problem, where we group Data Points into **Clusters***"
+- Same Cluster -> *Similar* | Different Clusters -> *Different*
+- Only $x^{(i)}$, no Labels
+- **Example**: Customer Purchase History -> Groups of similar Customers
 
 ## Similarity
-- "Similar" = small distance. Euclidean: $d(a, b) = \sqrt{\sum_{j}(a_j - b_j)^2}$
-- A feature with a large range dominates the distance, so always scale first, see [[Linear Regression#Feature Scaling]]
+- "Similar" just means *small Distance*
+- **Euclidean**: $\boxed{d(a,b) = \sqrt{\sum_j (a_j - b_j)^2}}$
+- **\*** A Feature with a large Range dominates the Distance, so *always scale first*, see [[Linear Regression#Feature Scaling]]
 
 ## Types
+- **Centroid-Based**: Each Point joins the *nearest Center*
+    - Needs $k$ | Round, similar sized Clusters
 
-| Type | Idea | Needs `k`? | Cluster shape |
-|---|---|---|---|
-| Centroid-based | Each point joins the nearest center | Yes | Round, similar size |
-| Hierarchical | Build a tree by merging (or splitting) clusters | No, cut the tree at a level | Depends on linkage |
-| Density-based | Crowded regions separated by empty regions | No | Any shape, marks `noise` |
+- **Hierarchical**: Build a *Tree* by merging (or splitting) Clusters
+    - No $k$, cut the Tree at some level | Shape depends on *Linkage*
 
-## Choosing `k`
-- `k` = number of clusters, a **hyperparameter** set before training. Often ambiguous, depends on the data and the goal
-- *Elbow Method*: plot cost (`inertia`) vs `k`, pick the bend
-    - `inertia`: sum of squared distances from each point to its assigned center
-    - Always drops as `k` grows (`0` at `k = m`), so look for the bend, not the minimum
-    - The elbow is not always clear
-- *Downstream purpose*: often the best way to pick `k`, e.g. T-shirt sizes `S / M / L` vs `XS / S / M / L / XL` depends on cost vs fit
+- **Density-Based**: *Crowded Regions* separated by empty ones
+    - No $k$ | Any Shape, also marks *Noise*
+
+## Choosing k
+- $k$ = Number of Clusters, a **Hyperparameter**. Often ambiguous, depends on Data and Goal
+
+- **Elbow Method**: Plot *Inertia* vs $k$, pick the bend
+    - **Inertia**: Sum of Squared Distances of each Point from its Center
+    - **\*** It always drops as $k$ grows (0 at $k = m$), so look for the *bend*, not the minimum
+    - The Elbow is not always clear
+
+- **Downstream Purpose**: Often the best way
+    - T-Shirt Sizes S/M/L vs XS/S/M/L/XL -> depends on *Cost vs Fit*
 
 ## Evaluation
-- No ground truth, harder than Supervised
-- *Silhouette Score*: $s = \frac{b - a}{\max(a, b)}$, range `-1` to `1`
-    - `a` = avg distance to own cluster, `b` = avg distance to nearest other cluster
-    - near `1` well clustered, near `0` on the border, negative probably wrong cluster
-- If true labels exist, use external metrics like Adjusted Rand Index
+- No *Ground Truth*, so harder than Supervised
+- **Silhouette Score**: $\boxed{s = \frac{b-a}{\max(a,b)}}$ ranges from -1 to 1
+    - $a$ = Avg. Distance to *own* Cluster | $b$ = Avg. Distance to *nearest other* Cluster
+    - Near 1 -> Well Clustered | Near 0 -> On the Border | Negative -> Probably wrong Cluster
+- If true Labels exist -> *Adjusted Rand Index*
 
 ## Common Issues
-- *Outliers*: pull centers, or form tiny clusters
-- *Initialization*: some methods depend on the starting point, runs can differ
-- *High dimensions*: distances lose meaning, consider [[Dimensionality Reduction]] first
+- **Outliers**: Pull Centers, or form tiny Clusters
+- **Initialization**: Some Methods depend on the Starting Point, so runs can differ
+- **High Dimensions**: Distances lose meaning -> [[Dimensionality Reduction]] first
 
-## Models
-- [[K-Means]] (Centroid-based)
-- [[Hierarchical Clustering]] (Hierarchical)
-- [[DBSCAN]] (Density-based)
-- [[Gaussian Mixture Models]]
+## How to Decide
+- Know the Number of Clusters? -> [[K-Means]]
+- Don't know? -> [[Hierarchical Clustering]] / [[DBSCAN]]
+- Non-Round Clusters or Noise? -> [[DBSCAN]]
+- Want rare unusual Points? -> That's Anomaly Detection, see [[Supervised & Unsupervised Learning#Unsupervised Learning]]
 
-### How to Decide
-- Know the number of clusters?
-    - Yes → [[K-Means]]
-    - No → [[Hierarchical Clustering]] / [[DBSCAN]]
-- Non-round clusters or noise? → [[DBSCAN]]
-- Want rare unusual points instead of groups? → Anomaly Detection, see [[Supervised & Unsupervised Learning#Unsupervised Learning]]
+## Map of Contents
+- -> [[K-Means]] (Centroid)
+- -> [[Hierarchical Clustering]]
+- -> [[DBSCAN]] (Density)
+- -> [[Gaussian Mixture Models]]
