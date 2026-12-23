@@ -18,7 +18,7 @@
 - **Multiple Features** ($n>1$): $\boxed{f_{\vec{w},b}(\vec{x}) = w_1x_1 + \ldots + w_nx_n + b = \vec{w}\cdot\vec{x} + b}$
     - $\vec{w}$ is a Vector, $b$ is a single Number
 
-- **Vectorization**: Use [[Dot Product]] instead of a Loop, way faster (Parallel Hardware)
+- **Vectorization**: Use Dot Product instead of a Loop, way faster (Parallel Hardware)
     - `{python}f = np.dot(w, x) + b`
 
 ## Cost Function
@@ -34,11 +34,20 @@ $$\boxed{J(w,b) = \frac{1}{2m}\sum_{i=1}^{m}\left(f_{w,b}(x^{(i)}) - y^{(i)}\rig
 - $J$ is **Convex** -> One Global Minimum, no Local Minima
 
 ## Gradient Descent
-- Start with some $w, b$ (like 0, 0), keep stepping where $J$ *reduces fastest*, see [[Gradient Descent]]
+- Start with some $w, b$ (like 0, 0), keep stepping where $J$ *reduces fastest*
 
 - **Update Rule** (repeat till Convergence):
 $$\boxed{w_j := w_j - \alpha\frac{\partial J}{\partial w_j}} \qquad \boxed{b := b - \alpha\frac{\partial J}{\partial b}}$$
-$$\frac{\partial J}{\partial w_j} = \frac{1}{m}\sum_{i=1}^{m}\left(f_{w,b}(x^{(i)}) - y^{(i)}\right)x_j^{(i)} \qquad \frac{\partial J}{\partial b} = \frac{1}{m}\sum_{i=1}^{m}\left(f_{w,b}(x^{(i)}) - y^{(i)}\right)$$
+- **Derivation of Gradients** (Chain Rule):
+$$
+\begin{gathered}
+\frac{\partial J}{\partial w_j} = \frac{1}{2m}\sum_{i=1}^{m}\frac{\partial}{\partial w_j}\left(\vec{w}\cdot\vec{x}^{(i)} + b - y^{(i)}\right)^2 = \frac{1}{2m}\sum_{i=1}^{m}2\left(\vec{w}\cdot\vec{x}^{(i)} + b - y^{(i)}\right)x_j^{(i)} \\ \\
+\implies \boxed{\frac{\partial J}{\partial w_j} = \frac{1}{m}\sum_{i=1}^{m}\left(f_{\vec{w},b}(\vec{x}^{(i)}) - y^{(i)}\right)x_j^{(i)}} \\ \\
+\frac{\partial J}{\partial b} = \frac{1}{2m}\sum_{i=1}^{m}2\left(\vec{w}\cdot\vec{x}^{(i)} + b - y^{(i)}\right)(1) \\ \\
+\implies \boxed{\frac{\partial J}{\partial b} = \frac{1}{m}\sum_{i=1}^{m}\left(f_{\vec{w},b}(\vec{x}^{(i)}) - y^{(i)}\right)}
+\end{gathered}
+$$
+
 
 - **\*** Update *Simultaneously* -> Compute all Gradients first, then update. Else the Gradient of $b$ uses a wrong $w$
 - **Batch** Gradient Descent: Each step uses all $m$ Examples
@@ -69,7 +78,26 @@ $$\frac{\partial J}{\partial w_j} = \frac{1}{m}\sum_{i=1}^{m}\left(f_{w,b}(x^{(i
 
 ## Normal Equation
 - *Closed Form*, no Iterations. $X$ has a column of 1s for the Bias
-$$\boxed{\vec{w} = (X^TX)^{-1}X^T\vec{y}}$$
+- **Derivation** (Bias $b$ is taken inside $\vec{w}$, using the column of 1s):
+$$
+\begin{gathered}
+J(\vec{w}) = \frac{1}{2m}(X\vec{w}-\vec{y})^T(X\vec{w}-\vec{y}) = \frac{1}{2m}\left(\vec{w}^TX^TX\vec{w} - 2\vec{w}^TX^T\vec{y} + \vec{y}^T\vec{y}\right) \\ \\
+\nabla_{\vec{w}}J = \frac{1}{m}\left(X^TX\vec{w} - X^T\vec{y}\right) = \vec{0} \quad \text{(at the Minimum)} \\ \\
+\implies X^TX\vec{w} = X^T\vec{y} \implies \boxed{\vec{w} = (X^TX)^{-1}X^T\vec{y}}
+\end{gathered}
+$$
+
+- **One Feature** (used in [[#Worked Example]]): Put both Gradients $= 0$
+$$
+\begin{gathered}
+\frac{\partial J}{\partial b} = 0 \implies \sum\left(wx^{(i)} + b - y^{(i)}\right) = 0 \implies \boxed{b = \bar{y} - w\bar{x}} \\ \\
+\frac{\partial J}{\partial w} = 0 \implies \sum\left(wx^{(i)} + b - y^{(i)}\right)x^{(i)} = 0 \\ \\
+\text{Substituting } b: \quad w\sum(x^{(i)}-\bar{x})\,x^{(i)} = \sum(y^{(i)}-\bar{y})\,x^{(i)} \\ \\
+\text{Since } \sum(x^{(i)}-\bar{x}) = 0 \text{ and } \sum(y^{(i)}-\bar{y}) = 0, \text{ we can write } x^{(i)} \text{ as } (x^{(i)}-\bar{x}) \\ \\
+\implies \boxed{w = \frac{\sum(x^{(i)}-\bar{x})(y^{(i)}-\bar{y})}{\sum(x^{(i)}-\bar{x})^2}}
+\end{gathered}
+$$
+
 
 - **vs Gradient Descent**:
     - No $\alpha$, no Iterations, no Feature Scaling needed
@@ -118,7 +146,13 @@ $$\boxed{\vec{w} = (X^TX)^{-1}X^T\vec{y}}$$
 ## Evaluation
 - MAE, MSE, RMSE, R² -> see [[Regression Models#Evaluation Metrics]]
 - **Adjusted R²**: R² never falls on adding Features, so this one *penalizes useless ones*
-$$\boxed{R^2_{adj} = 1 - (1-R^2)\frac{m-1}{m-n-1}}$$
+$$
+\begin{gathered}
+R^2 = 1 - \frac{SS_{res}}{SS_{tot}} \qquad \text{where, } SS_{res} = \sum(y^{(i)}-\hat{y}^{(i)})^2, \;\; SS_{tot} = \sum(y^{(i)}-\bar{y})^2 \\ \\
+\text{Divide each by its Degrees of Freedom:} \quad R^2_{adj} = 1 - \frac{SS_{res}/(m-n-1)}{SS_{tot}/(m-1)} \\ \\
+\text{and } \frac{SS_{res}}{SS_{tot}} = 1-R^2 \implies \boxed{R^2_{adj} = 1 - (1-R^2)\frac{m-1}{m-n-1}}
+\end{gathered}
+$$
 
 ## How to Decide
 - Straight Line? -> Linear Regression | Curve? -> [[Polynomial Regression]]
