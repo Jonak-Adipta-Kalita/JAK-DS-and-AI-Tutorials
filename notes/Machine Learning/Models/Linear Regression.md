@@ -22,7 +22,7 @@
     - `{python}f = np.dot(w, x) + b`
 
 ## Cost Function
-$$\boxed{J(w,b) = \frac{1}{2m}\sum_{i=1}^{m}\left(f_{w,b}(x^{(i)}) - y^{(i)}\right)^2}$$
+    $$\boxed{J(w,b) = \frac{1}{2m}\sum_{i=1}^{m}\left(f_{w,b}(x^{(i)}) - y^{(i)}\right)^2}$$
 
 - *Squared Error Cost*, tells how well the Line fits -> **Goal**: $\min_{w,b} J(w,b)$
 - The $\frac{1}{2}$ is only to cancel the 2 while differentiating, the Minimum stays the same

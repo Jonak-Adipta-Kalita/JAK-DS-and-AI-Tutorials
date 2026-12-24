@@ -48,7 +48,7 @@ $$
 - **$d$ too small** -> *Underfitting* (High Bias)
 - **$d$ too large** -> *Overfitting* (High Variance), the Curve wiggles through the Noise
 
-- **How**: Train for $d = 1, 2, 3, \ldots$ and pick the $d$ with the *lowest Validation Error*, see [[Machine Learning#Train / Validation / Test]]
+- **How**: Train for $d = 1, 2, 3, \ldots$ and pick the $d$ with the *lowest Validation Error*, see [[Machine Learning#Train / Validation / Test|this]]
     - Training Error *keeps falling* as $d$ grows, so never pick by it
     - Validation Error *falls, then rises*
     - Report the final Score on the *Test Set*
