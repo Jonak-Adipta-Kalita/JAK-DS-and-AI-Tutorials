@@ -61,6 +61,52 @@ np.clip(a, 3, 8)                # limit values to [3, 8]
 ```
 - **Fancy Indexing**: `{python}a[[0, 2]]` -> rows 0 and 2
 
+## Iterating
+- **\*** Prefer Vectorization, Python loops over arrays are *slow*
+```python
+a = np.array([[1, 2], [3, 4]])
+for row in a: print(row)                      # goes over the 1st axis (rows)
+for x in a.flat: print(x)                     # every element
+for x in np.nditer(a): print(x)               # every element, any no. of dims
+for idx, x in np.ndenumerate(a): print(idx, x)  # with index
+```
+- Changing the loop variable does *not* change the array, use indexing or `nditer` with `readwrite`
+```python
+with np.nditer(a, op_flags=["readwrite"]) as it:
+    for x in it: x[...] = x * 10
+a
+```
+
+## Masked Arrays (numpy.ma)
+- "*An array + a **mask** that hides invalid values, without deleting them*"
+- **\*** In the mask, `True` means **hidden**
+```python
+import numpy.ma as ma
+d = ma.masked_array([10, 20, -999, 40], mask=[0, 0, 1, 0])
+d                    # [10 20 -- 40]
+d.mean()             # ignores the hidden value
+d.count()            # 3 -> no. of valid values
+d.data               # original values
+d.mask               # the mask
+d.compressed()       # only valid values, as 1D array
+d.filled(0)          # hidden values replaced by 0
+```
+- **Making masks**:
+```python
+raw = np.array([10, 20, -999, 40])
+ma.masked_equal(raw, -999)
+ma.masked_where(raw < 0, raw)
+ma.masked_greater(raw, 30)
+ma.masked_invalid([1.0, np.nan, np.inf])   # hides NaN and inf
+```
+- **Changing the mask**:
+```python
+d[0] = ma.masked     # hide
+d[2] = 30            # assigning a value unhides (soft mask)
+d
+```
+- **Boolean Mask vs numpy.ma**: Boolean Mask *picks out* values (loses the 2D shape), `ma` *keeps the shape* and skips them in the math
+
 ## Views vs Copies
 - **\*** A *slice* is a **View**, changing it changes the original
 - Boolean and Fancy Indexing give a **Copy**
@@ -94,6 +140,69 @@ np.sqrt(x); np.exp(x); np.log(x); np.log10(x)
 np.abs(-x); np.sin(x); np.round(x / 7, 2)
 np.floor(x / 2); np.ceil(x / 2)
 np.maximum(x, 3)              # element-wise, NOT the same as max
+```
+
+## Vectorization
+- "*Applying an operation to the **whole array** at once, without writing a loop*"
+
+### np.vectorize (your own functions on arrays)
+- A normal function with `if` works on **one value**, `{python}square_if_even(arr)` gives an *Error*
+- `np.vectorize` wraps it, so it runs on **every element**
+```python
+def square_if_even(x):
+    if x % 2 == 0:
+        return x ** 2
+    else:
+        return x
+
+arr = np.array([1, 2, 3, 4, 5, 6])
+vectorized_square_if_even = np.vectorize(square_if_even)
+print(vectorized_square_if_even(arr))     # [ 1  4  3 16  5 36]
+```
+- Works on *any shape*, output has the same shape
+```python
+vectorized_square_if_even(arr.reshape(2, 3))
+```
+- **Many Arguments** -> they get *Broadcast*
+```python
+def bigger(a, b):
+    return a if a > b else b
+
+np.vectorize(bigger)(arr, 3)              # [3 3 3 4 5 6]
+```
+- **As a Decorator**:
+```python
+@np.vectorize
+def grade(m):
+    return "pass" if m >= 40 else "fail"
+
+grade(np.array([35, 80, 55]))
+```
+- **\*** Output dtype is guessed from the **first** result, set `otypes` if types can differ
+```python
+quarter_if_even = lambda x: x / 4 if x % 2 == 0 else x
+np.vectorize(quarter_if_even)(arr)                   # [1 0 3 1 5 1], decimals LOST
+np.vectorize(quarter_if_even, otypes=[float])(arr)   # [1. 0.5 3. 1. 5. 1.5]
+```
+- **\*** It is for *convenience*, inside it is still a Python loop
+
+### Built-in Vectorization (the fast one)
+- Same result as above, but the loop runs in compiled C
+```python
+np.where(arr % 2 == 0, arr ** 2, arr)
+np.select([arr > 4, arr > 2], [100, 10], default=0)   # many conditions
+```
+```python
+import time
+x = np.arange(1_000_000)
+
+start = time.perf_counter()
+r1 = vectorized_square_if_even(x)
+print("np.vectorize:", time.perf_counter() - start)
+
+start = time.perf_counter()
+r2 = np.where(x % 2 == 0, x ** 2, x)
+print("np.where:", time.perf_counter() - start)
 ```
 
 ## Broadcasting
